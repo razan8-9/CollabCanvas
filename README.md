@@ -29,7 +29,12 @@ without trusting anything a client sends.
   room; a reconnecting client replays it from the `welcome` snapshot.
 - **Instant demo mode** — open `public/index.html` straight from disk (or
   add `?demo=1`) and the board works single-user with two clearly labeled
-  simulated collaborators. No server needed to try the UI.
+  simulated collaborators. No server needed to try the UI. The GitHub
+  Pages deployment (https://razan8-9.github.io/CollabCanvas/) is static
+  hosting with no WebSocket server, so it runs in this demo mode: drawing,
+  tools, undo/clear and PNG export all work on desktop and phone, and the
+  simulated collaborators are labeled as such. Real multi-user rooms need
+  the Node server below.
 
 ## Run it
 

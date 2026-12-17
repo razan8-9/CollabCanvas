@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CollabCanvas — realtime collaborative whiteboard</title>
+<!-- GitHub Pages serves the repo root; the app itself lives in public/.
+     Redirect (preserving ?room= / ?demo=) so the bare repo URL works too.
+     The Node server serves public/index.html at / directly and never
+     reads this file. -->
+<meta http-equiv="refresh" content="0; url=public/">
+<script>
+  location.replace('public/' + location.search + location.hash);
+</script>
+</head>
+<body>
+<p><a href="public/">Open CollabCanvas</a></p>
+</body>
+</html>

@@ -11,7 +11,9 @@ body {
   color: var(--ink);
   background: #f1f5f9;
   height: 100vh;
+  height: 100dvh; /* iOS Safari: visible viewport, not behind the URL bar */
   display: flex;
+  overflow: hidden;
   flex-direction: column;
 }
 .topbar {
@@ -61,7 +63,7 @@ button:hover { border-color: var(--accent); }
 .presence .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
 .hint { font-size: 12px; color: #64748b; line-height: 1.5; margin: 0; }
 
-.board-wrap { position: relative; flex: 1; min-width: 0; }
+.board-wrap { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
 #board { position: absolute; inset: 0; width: 100%; height: 100%; background: #fff; cursor: crosshair; touch-action: none; }
 #cursorLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .remote-cursor { position: absolute; transform: translate(-2px, -2px); transition: left .08s linear, top .08s linear; }
@@ -88,7 +90,40 @@ button:hover { border-color: var(--accent); }
   border-radius: 999px;
   pointer-events: none;
 }
+/* Phone layout: the old rules stacked the desktop toolbar's tall columns
+   into wrapped rows, squeezing the canvas to a thin strip (or nothing).
+   Here every group is a compact horizontal row and the board keeps the
+   majority of the screen. */
 @media (max-width: 720px) {
+  .topbar { gap: 6px 10px; padding: 8px 10px; }
+  .brand { font-size: 16px; }
+  .status { margin-left: auto; font-size: 12px; }
+  .room-controls { order: 3; flex-basis: 100%; gap: 6px; }
+  .room-controls label { font-size: 13px; }
+  /* 16px inputs stop iOS Safari zooming (and reflowing) on focus. */
+  .room-controls input { width: 92px; font-size: 16px; padding: 5px 7px; }
+  .room-controls button { padding: 6px 9px; font-size: 13px; }
   .layout { flex-direction: column; }
-  .toolbar { width: 100%; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); }
+  .toolbar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  .tool-group { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tool-group h2 { display: none; }
+  .tool { padding: 8px 10px; min-height: 40px; } /* touch target */
+  .swatch { width: 30px; height: 30px; }
+  #colorInput { width: 40px; height: 34px; padding: 0; border: 0; background: none; }
+  #widthInput { width: 90px; }
+  .actions button { padding: 8px 10px; min-height: 40px; }
+  .presence { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+  .hint { display: none; } /* status pill + DEMO badge already label the mode */
+  .board-wrap { min-height: 38dvh; }
+  .demo-badge { top: 8px; right: 8px; font-size: 11px; padding: 5px 9px; }
 }

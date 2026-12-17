@@ -7,9 +7,12 @@
  *           client renders the stroke log from the `welcome` snapshot, then
  *           applies broadcast events. On disconnect it reconnects with
  *           backoff and resyncs from a fresh snapshot.
- *  - Demo:  no server reachable (e.g. index.html opened from disk, or
- *           ?demo=1). Fully usable single-user board plus two clearly
+ *  - Demo:  no server reachable (index.html opened from disk, ?demo=1, a
+ *           static host such as GitHub Pages, or a WebSocket that fails /
+ *           times out). Fully usable single-user board plus two clearly
  *           labeled simulated collaborators, so the UI demos instantly.
+ *           Static hosts are detected up front so the page never sits in a
+ *           broken "Connecting…" state waiting on a socket that cannot exist.
  *
  * All coordinates are normalized to [0, 1] (see shared/protocol.js), so the
  * board renders identically at any canvas size.
@@ -23,11 +26,17 @@
   const PALETTE = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#db2777', '#1e293b'];
 
   const params = new URLSearchParams(location.search);
+  // localStorage can throw (blocked cookies / private mode quotas); a name
+  // preference must never take the whole board down with it.
+  const storage = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+  };
   const state = {
     mode: 'connecting', // 'live' | 'demo' | 'connecting'
     myId: 'me',
     room: params.get('room') || randomRoomCode(),
-    name: localStorage.getItem('collab-name') || 'Guest-' + Math.floor(1000 + Math.random() * 9000),
+    name: storage.get('collab-name') || 'Guest-' + Math.floor(1000 + Math.random() * 9000),
     color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
     tool: 'pen',
     strokeColor: '#2563eb',
@@ -39,6 +48,9 @@
     ws: null,
     reconnectDelay: 1000,
     demoTimers: [],
+    pixelRatio: 1,        // canvas bitmap px per CSS px (for stroke width)
+    activePointerId: null,
+    botStrokes: 0,
   };
 
   function randomRoomCode() {
@@ -48,9 +60,14 @@
   // ---------- rendering ----------
   function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(rect.width * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    if (rect.width < 1 || rect.height < 1) return; // layout not settled yet
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    state.pixelRatio = dpr;
+    if (canvas.width === w && canvas.height === h) return; // e.g. iOS URL bar
+    canvas.width = w;
+    canvas.height = h;
     redraw();
   }
 
@@ -59,11 +76,14 @@
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    c.lineWidth = stroke.width;
+    // Width is in CSS px; the bitmap is scaled by devicePixelRatio, so an
+    // unscaled width renders hair-thin (near-invisible) on retina phones.
+    c.lineWidth = stroke.width * state.pixelRatio;
     c.strokeStyle = stroke.color;
     c.fillStyle = stroke.color;
     if (stroke.tool === 'eraser') c.globalCompositeOperation = 'destination-out';
     c.beginPath();
+    if (pts.length < 2) pts.push(pts[0]); // shape tool, pointer not moved yet
     if (stroke.tool === 'rect') {
       c.strokeRect(pts[0].x, pts[0].y, pts[1].x - pts[0].x, pts[1].y - pts[0].y);
     } else if (stroke.tool === 'circle') {
@@ -140,7 +160,11 @@
 
   let lastCursorSent = 0;
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    if (state.activePointerId !== null) return; // ignore extra fingers
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    state.activePointerId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* not fatal */ }
     state.current = {
       tool: state.tool,
       color: state.strokeColor,
@@ -150,6 +174,7 @@
     redraw();
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (state.current && e.pointerId !== state.activePointerId) return;
     const p = toNormalized(e);
     const now = Date.now();
     if (state.mode === 'live' && now - lastCursorSent > 50) {
@@ -164,15 +189,20 @@
     }
     redraw();
   });
-  canvas.addEventListener('pointerup', () => {
+  function finishStroke(e, commit) {
+    if (e.pointerId !== state.activePointerId) return;
+    state.activePointerId = null;
     if (!state.current) return;
     const stroke = state.current;
     state.current = null;
+    if (!commit) { redraw(); return; } // pointercancel: drop the partial
     if (stroke.tool !== 'pen' && stroke.tool !== 'eraser' && stroke.points.length < 2) {
       stroke.points.push({ ...stroke.points[0] });
     }
     commitStroke(stroke);
-  });
+  }
+  canvas.addEventListener('pointerup', (e) => finishStroke(e, true));
+  canvas.addEventListener('pointercancel', (e) => finishStroke(e, false));
 
   function commitStroke(stroke) {
     if (state.mode === 'live') {
@@ -235,8 +265,17 @@
     c.drawImage(canvas, 0, 0);
     const a = document.createElement('a');
     a.download = 'collab-canvas-' + state.room + '.png';
-    a.href = out.toDataURL('image/png');
-    a.click();
+    if (out.toBlob) {
+      out.toBlob((blob) => {
+        if (!blob) { a.href = out.toDataURL('image/png'); a.click(); return; }
+        a.href = URL.createObjectURL(blob);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }, 'image/png');
+    } else {
+      a.href = out.toDataURL('image/png');
+      a.click();
+    }
   });
   $('copyLinkBtn').addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?room=' + encodeURIComponent(state.room);
@@ -250,7 +289,7 @@
   $('joinBtn').addEventListener('click', () => {
     const room = $('roomInput').value.trim();
     const name = $('nameInput').value.trim();
-    if (name) { state.name = name; localStorage.setItem('collab-name', name); }
+    if (name) { state.name = name; storage.set('collab-name', name); }
     if (room) state.room = room;
     history.replaceState(null, '', '?room=' + encodeURIComponent(state.room));
     connect(); // (re)join live; falls back to demo if no server answers
@@ -261,14 +300,37 @@
     if (state.ws && state.ws.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify(obj));
   }
 
+  // Hosts that can only serve static files: there is no WebSocket server to
+  // connect to, so go straight to demo instead of failing first.
+  function isStaticHost() {
+    return location.protocol === 'file:' ||
+      /(^|\.)github\.io$/i.test(location.hostname || '');
+  }
+
   function connect() {
     stopDemo();
-    if (location.protocol === 'file:' || params.get('demo') === '1') { startDemo(); return; }
+    if (state.ws) { try { state.ws.close(); } catch { /* ignore */ } state.ws = null; }
+    if (isStaticHost() || params.get('demo') === '1') { startDemo(); return; }
+    state.mode = 'connecting';
     setStatus('Connecting…', 'demo');
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(proto + '//' + location.host);
+    let ws;
+    try {
+      ws = new WebSocket(proto + '//' + location.host);
+    } catch {
+      startDemo();
+      return;
+    }
     state.ws = ws;
     let welcomed = false;
+    // Never hang in "Connecting…": if no welcome arrives quickly (static
+    // host, proxy, dead server), fall back to the fully usable demo board.
+    const fallbackTimer = setTimeout(() => {
+      if (!welcomed && state.ws === ws) {
+        try { ws.close(); } catch { /* ignore */ }
+        startDemo();
+      }
+    }, 2500);
 
     ws.addEventListener('open', () => {
       send({ type: 'join', room: state.room, name: state.name, color: state.color });
@@ -279,6 +341,7 @@
       switch (msg.type) {
         case 'welcome': {
           welcomed = true;
+          clearTimeout(fallbackTimer);
           state.mode = 'live';
           state.myId = msg.clientId;
           state.reconnectDelay = 1000;
@@ -326,6 +389,7 @@
     });
     ws.addEventListener('close', () => {
       if (state.ws !== ws) return; // superseded by a newer connect()
+      clearTimeout(fallbackTimer);
       if (!welcomed) { startDemo(); return; } // no server -> instant demo
       state.mode = 'connecting';
       setStatus('Connection lost — reconnecting…', 'offline');
@@ -342,6 +406,7 @@
   ];
 
   function startDemo() {
+    stopDemo(); // idempotent: timeout + close must not double the timers
     state.mode = 'demo';
     state.myId = 'me';
     state.members = new Map([
@@ -364,9 +429,12 @@
     }, 60);
     state.demoTimers.push(tick);
 
-    // Bots periodically add a finished stroke, like a collaborator would.
+    // Bots add a few finished strokes, like collaborators would, then stop
+    // so they never scribble over the user's own drawing indefinitely.
     let step = 0;
     const draw = setInterval(() => {
+      if (state.botStrokes >= 4) { clearInterval(draw); return; }
+      state.botStrokes += 1;
       step += 1;
       const bot = BOTS[step % BOTS.length];
       const yBase = 0.25 + 0.12 * (step % 4);
@@ -379,7 +447,7 @@
         tool: 'pen', color: bot.color, width: 3, points,
       });
       redraw();
-    }, 4000);
+    }, 5000);
     state.demoTimers.push(draw);
   }
 
@@ -392,8 +460,14 @@
   // ---------- init ----------
   $('roomInput').value = state.room;
   $('nameInput').value = state.name;
-  history.replaceState(null, '', '?room=' + encodeURIComponent(state.room) + (params.get('demo') ? '&demo=1' : ''));
+  try {
+    history.replaceState(null, '', '?room=' + encodeURIComponent(state.room) + (params.get('demo') ? '&demo=1' : ''));
+  } catch { /* file:// in some browsers */ }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 60));
+  if (window.ResizeObserver) new ResizeObserver(resize).observe($('boardWrap'));
   resize();
   connect();
+  // Fonts / wrapped toolbars can settle after first paint on phones.
+  requestAnimationFrame(resize);
 })();
