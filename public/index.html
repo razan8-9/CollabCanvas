@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CollabCanvas — realtime collaborative whiteboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🎨 CollabCanvas</div>
+  <div class="room-controls">
+    <label>Room <input id="roomInput" maxlength="32" aria-label="Room code"></label>
+    <button id="joinBtn" type="button">Join</button>
+    <button id="copyLinkBtn" type="button">Copy invite link</button>
+    <label>Name <input id="nameInput" maxlength="32" aria-label="Your name"></label>
+  </div>
+  <div id="status" class="status status-demo" role="status">Demo mode</div>
+</header>
+
+<div class="layout">
+  <aside class="toolbar" aria-label="Drawing tools">
+    <div class="tool-group" id="toolGroup">
+      <button type="button" data-tool="pen" class="tool active" title="Pen">✏️ Pen</button>
+      <button type="button" data-tool="line" class="tool" title="Line">╱ Line</button>
+      <button type="button" data-tool="rect" class="tool" title="Rectangle">▭ Rect</button>
+      <button type="button" data-tool="circle" class="tool" title="Circle">○ Circle</button>
+      <button type="button" data-tool="eraser" class="tool" title="Eraser">🧽 Eraser</button>
+    </div>
+    <div class="tool-group">
+      <label for="colorInput">Color</label>
+      <input type="color" id="colorInput" value="#2563eb">
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="tool-group">
+      <label for="widthInput">Width <span id="widthValue">4</span>px</label>
+      <input type="range" id="widthInput" min="1" max="50" value="4">
+    </div>
+    <div class="tool-group actions">
+      <button type="button" id="undoBtn">↩ Undo mine</button>
+      <button type="button" id="clearBtn">🗑 Clear board</button>
+      <button type="button" id="exportBtn">⬇ Export PNG</button>
+    </div>
+    <div class="tool-group">
+      <h2>People here</h2>
+      <ul id="presenceList" class="presence"></ul>
+    </div>
+    <p class="hint" id="modeHint"></p>
+  </aside>
+
+  <main class="board-wrap" id="boardWrap">
+    <canvas id="board"></canvas>
+    <div id="cursorLayer" aria-hidden="true"></div>
+    <div id="demoBadge" class="demo-badge" hidden>DEMO — simulated collaborators, no server</div>
+  </main>
+</div>
+
+<script src="../shared/protocol.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

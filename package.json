@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "description": "Realtime collaborative whiteboard: rooms, presence cursors, shared stroke log with reconnect resync. Node + WebSocket server, dependency-free browser client.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "main": "server/server.js",
+  "name": "collab-canvas",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0"
+}

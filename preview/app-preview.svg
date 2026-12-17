@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="system-ui, sans-serif">
+  <rect width="1200" height="750" fill="#f1f5f9"/>
+  <rect width="1200" height="56" fill="#ffffff"/>
+  <text x="20" y="36" font-size="20" font-weight="700" fill="#1e293b">🎨 CollabCanvas</text>
+  <text x="250" y="36" font-size="15" fill="#475569">Room: team-board</text>
+  <rect x="1010" y="14" width="170" height="28" rx="14" fill="#dcfce7"/>
+  <text x="1095" y="33" font-size="13" font-weight="600" fill="#166534" text-anchor="middle">● Live — room team-board</text>
+  <rect x="0" y="56" width="200" height="694" fill="#ffffff"/>
+  
+  <rect x="14" y="76" width="172" height="38" rx="6" fill="#2563eb" stroke="#e2e8f0"/>
+  <text x="26" y="100" font-size="15" fill="#ffffff">✏️ Pen</text>
+  <rect x="14" y="122" width="172" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="26" y="146" font-size="15" fill="#1e293b">╱ Line</text>
+  <rect x="14" y="168" width="172" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="26" y="192" font-size="15" fill="#1e293b">▭ Rect</text>
+  <rect x="14" y="214" width="172" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="26" y="238" font-size="15" fill="#1e293b">○ Circle</text>
+  <rect x="14" y="260" width="172" height="38" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="26" y="284" font-size="15" fill="#1e293b">🧽 Eraser</text>
+  <text x="14" y="345" font-size="12" font-weight="700" fill="#64748b">PEOPLE HERE</text>
+  
+  <circle cx="24" cy="368" r="6" fill="#2563eb"/>
+  <text x="40" y="373" font-size="15" fill="#1e293b">Razan (you)</text>
+  <circle cx="24" cy="398" r="6" fill="#dc2626"/>
+  <text x="40" y="403" font-size="15" fill="#1e293b">Ada</text>
+  <circle cx="24" cy="428" r="6" fill="#16a34a"/>
+  <text x="40" y="433" font-size="15" fill="#1e293b">Ben</text>
+  <rect x="220" y="70" width="960" height="660" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="296.8" y="149.2" width="326.40000000000003" height="171.60000000000002" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="892" cy="241.6" rx="144" ry="105.6" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316.0 631.0 L652.0 433.0" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316.0 518.8 L335.2 528.0 L354.4 536.8 L373.6 544.9 L392.8 551.9 L412.0 557.7 L431.2 561.9 L450.4 564.3 L469.6 565.0 L488.8 563.8 L508.0 560.8 L527.2 556.2 L546.4 550.0 L565.6 542.6 L584.8 534.3 L604.0 525.3 L623.2 516.1 L642.4 507.0 L661.6 498.4 L680.8 490.5 L700.0 483.8 L719.2 478.5 L738.4 474.8 L757.6 472.9 L776.8 472.8 L796.0 474.5 L815.2 478.0 L834.4 483.1 L853.6 489.6 L872.8 497.3 L892.0 505.9 L911.2 515.0 L930.4 524.2 L949.6 533.2 L968.8 541.6 L988.0 549.2 L1007.2 555.5 L1026.4 560.3 L1045.6 563.5 L1064.8 564.9 L1084.0 564.5" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M748.0 466.0 L756.4 465.0 L764.8 462.0 L773.2 457.1 L781.6 450.8 L790.0 443.4 L798.4 435.3 L806.8 427.1 L815.2 419.3 L823.6 412.3 L832.0 406.6 L840.4 402.5 L848.8 400.3 L857.2 400.2 L865.6 402.1 L874.0 405.9 L882.4 411.4 L890.8 418.3 L899.2 426.0 L907.6 434.2 L916.0 442.4 L924.4 449.9 L932.8 456.4 L941.2 461.4 L949.6 464.7 L958.0 466.0 L966.4 465.2 L974.8 462.5 L983.2 457.9 L991.6 451.7 L1000.0 444.4 L1008.4 436.4 L1016.8 428.2 L1025.2 420.3 L1033.6 413.1 L1042.0 407.2 L1050.4 402.9 L1058.8 400.5 L1067.2 400.1 L1075.6 401.7 L1084.0 405.3" fill="none" stroke="#9333ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <g transform="translate(815.2,466)">
+    <text font-size="16" fill="#dc2626">➤</text>
+    <rect x="16" y="2" width="40" height="20" rx="10" fill="#dc2626"/>
+    <text x="24" y="16" font-size="12" font-weight="600" fill="#ffffff">Ada</text>
+  </g>
+  <g transform="translate(508,268)">
+    <text font-size="16" fill="#16a34a">➤</text>
+    <rect x="16" y="2" width="40" height="20" rx="10" fill="#16a34a"/>
+    <text x="24" y="16" font-size="12" font-weight="600" fill="#ffffff">Ben</text>
+  </g>
+  <text x="1184" y="736" font-size="12" fill="#94a3b8" text-anchor="end">App preview — rendered from sample stroke data</text>
+</svg>
